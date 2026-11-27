@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Complaint | LawLens</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">LawLens</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="rights.html">Know Your Rights</a>
+        <a href="complaint.html">Register Complaint</a>
+        <a href="track.html">Track Complaint</a>
+        <a href="legal-aid.html">Find Legal Aid</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <p class="tagline">YOUR VOICE MATTERS</p>
+    <h1>Register a Complaint</h1>
+    <p>Explain your problem in your own words. LawLens will help suggest a category.</p>
+</section>
+
+<main class="features">
+
+    <!-- VOICE INPUT -->
+    <section class="feature-card">
+        <h2>Speak Your Complaint</h2>
+        <p>You can speak instead of typing.</p>
+
+        <label for="voiceLanguage">Choose your speaking language</label>
+
+        <select id="voiceLanguage">
+            <option value="en-IN">English</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="te-IN">Telugu</option>
+            <option value="ml-IN">Malayalam</option>
+            <option value="mr-IN">Marathi</option>
+            <option value="bn-IN">Bengali</option>
+            <option value="ur-IN">Urdu</option>
+        </select>
+
+        <br><br>
+
+        <button class="btn" type="button" id="voiceButton">
+            🎤 Start Voice Input
+        </button>
+
+        <button class="btn" type="button" id="stopButton">
+            Stop Speaking
+        </button>
+
+        <p id="voiceStatus">Microphone is ready.</p>
+    </section>
+
+    <!-- COMPLAINT FORM -->
+    <section class="feature-card">
+
+        <form id="complaintForm">
+
+            <h2>Complaint Details</h2>
+
+            <label for="name">Full Name</label>
+            <input id="name" type="text"
+            placeholder="Enter your name" required>
+
+            <label for="mobile">Mobile Number</label>
+            <input id="mobile" type="tel"
+            pattern="[0-9]{10}" maxlength="10"
+            placeholder="Enter 10-digit mobile number" required>
+
+            <label for="email">Email (Optional)</label>
+            <input id="email" type="email"
+            placeholder="Enter your email">
+
+            <label for="state">State</label>
+            <input id="state" type="text"
+            placeholder="Enter your state" required>
+
+            <label for="district">District</label>
+            <input id="district" type="text"
+            placeholder="Enter your district" required>
+
+            <!-- DESCRIPTION -->
+            <label for="description">
+                Tell us what happened
+            </label>
+
+            <textarea id="description" rows="7"
+            placeholder="Explain what happened. You can type or speak."
+            required></textarea>
+
+            <!-- AUTOMATIC CATEGORY SUGGESTION -->
+            <div class="feature-card" id="categorySuggestion">
+
+                <h3>LawLens Category Assistance</h3>
+
+                <p id="categoryMessage">
+                    Describe your problem above.
+                    LawLens will suggest a possible category.
+                </p>
+
+                <label for="category">
+                    Suggested category (you can change it)
+                </label>
+
+                <select id="category">
+                    <option value="">Not yet suggested</option>
+                    <option>Women Harassment</option>
+                    <option>Domestic Violence</option>
+                    <option>Workplace Harassment</option>
+                    <option>Cybercrime / Online Harassment</option>
+                    <option>Consumer Issue</option>
+                    <option>Property Dispute</option>
+                    <option>Education-related Issue</option>
+                    <option>Financial Fraud</option>
+                    <option>Other / Unsure</option>
+                </select>
+
+                <p>
+                    This is only a suggested category,
+                    not a legal determination.
+                </p>
+
+            </div>
+
+            <label for="language">Preferred Language</label>
+
+            <select id="language" required>
+                <option value="">Select your language</option>
+                <option>Kannada</option>
+                <option>Hindi</option>
+                <option>English</option>
+                <option>Telugu</option>
+                <option>Tamil</option>
+                <option>Malayalam</option>
+                <option>Marathi</option>
+                <option>Bengali</option>
+                <option>Punjabi</option>
+                <option>Urdu</option>
+                <option>Other</option>
+            </select>
+
+            <p class="notice">
+                Do not enter passwords, OTPs, bank details
+                or unnecessary sensitive information.
+            </p>
+
+            <label>
+                <input type="checkbox" id="consent" required>
+                I understand that LawLens is a student demonstration
+                project and is not an official government complaint portal.
+            </label>
+
+            <br><br>
+
+            <button class="btn" type="submit">
+                Submit Complaint
+            </button>
+
+            <p id="formStatus"></p>
+
+        </form>
+
+    </section>
+
+</main>
+
+<footer>
+    <p>LawLens — Know Your Rights. Access Legal Help.</p>
+    <p>This prototype does not officially file complaints with government authorities.</p>
+</footer>
+
+<script>
+
+// ELEMENTS
+const voiceButton = document.getElementById("voiceButton");
+const stopButton = document.getElementById("stopButton");
+const voiceStatus = document.getElementById("voiceStatus");
+const description = document.getElementById("description");
+const voiceLanguage = document.getElementById("voiceLanguage");
+const category = document.getElementById("category");
+const categoryMessage = document.getElementById("categoryMessage");
+const complaintForm = document.getElementById("complaintForm");
+const formStatus = document.getElementById("formStatus");
+
+
+// CATEGORY DETECTION
+function suggestCategory(text) {
+
+    const t = text.toLowerCase();
+
+    if (!t.trim()) {
+        category.value = "";
+        categoryMessage.textContent =
+            "Describe your problem above. LawLens will suggest a possible category.";
+        return;
+    }
+
+    let suggestion = "";
+    let message = "";
+
+    // DOMESTIC VIOLENCE
+    if (
+        /husband.*(beat|hit|hurt|threat)|wife.*(beat|hit|hurt)|domestic violence|beating at home|abused at home|partner.*(beat|hit|hurt)|family.*(beat|hit|hurt)/i.test(t)
+    ) {
+        suggestion = "Domestic Violence";
+        message = "Your description may relate to domestic violence or abuse.";
+    }
+
+    // WOMEN HARASSMENT
+    else if (
+        /women harassment|eve teasing|stalk.*(woman|girl)|harass.*(woman|girl)|sexual harassment|molest|unwanted touch|sexually harass/i.test(t)
+    ) {
+        suggestion = "Women Harassment";
+        message = "Your description may relate to harassment against a woman.";
+    }
+
+    // WORKPLACE HARASSMENT
+    else if (
+        /office harass|workplace harass|boss.*(threat|harass|touch)|manager.*(harass|touch)|colleague.*(harass|touch)|workplace sexual/i.test(t)
+    ) {
+        suggestion = "Workplace Harassment";
+        message = "Your description may relate to workplace harassment.";
+    }
+
+    // CYBERCRIME
+    else if (
+        /cyber|whatsapp|instagram|facebook|online threat|online harass|fake profile|blackmail online|hacked|morphed photo|social media|internet fraud/i.test(t)
+    ) {
+        suggestion = "Cybercrime / Online Harassment";
+        message = "Your description may relate to cybercrime or online harassment.";
+    }
+
+    // FINANCIAL FRAUD
+    else if (
+        /money stolen|bank fraud|financial fraud|upi fraud|payment fraud|fake call.*bank|money.*(fraud|stolen)|unauthorized transaction|account.*(debit|stolen)/i.test(t)
+    ) {
+        suggestion = "Financial Fraud";
+        message = "Your description may relate to financial fraud.";
+    }
+
+    // CONSUMER ISSUE
+    else if (
+        /shop|consumer|refund|product|delivery|seller|defective|service provider|purchase|bought|product.*(broken|damaged)/i.test(t)
+    ) {
+        suggestion = "Consumer Issue";
+        message = "Your description may relate to a consumer complaint.";
+    }
+
+    // PROPERTY DISPUTE
+    else if (
+        /land|property|house|plot|property dispute|land dispute|encroach|property.*(taken|occupied)/i.test(t)
+    ) {
+        suggestion = "Property Dispute";
+        message = "Your description may relate to a property dispute.";
+    }
+
+    // EDUCATION ISSUE
+    else if (
+        /college|school|teacher|student|university|education|certificate|exam|admission|fee/i.test(t)
+    ) {
+        suggestion = "Education-related Issue";
+        message = "Your description may relate to an education grievance.";
+    }
+
+    // UNCERTAIN
+    else {
+        suggestion = "Other / Unsure";
+        message = "We couldn't confidently identify a category. Please review or select one yourself.";
+    }
+
+    category.value = suggestion;
+    categoryMessage.textContent = message;
+
+}
+
+
+// ANALYSE AS USER TYPES
+description.addEventListener("input", function() {
+    suggestCategory(description.value);
+});
+
+
+// VOICE INPUT
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+
+if (SpeechRecognition) {
+
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+        voiceStatus.textContent = "Listening... Speak your complaint.";
+    };
+
+    recognition.onresult = function(event) {
+
+        const spokenText = event.results[0][0].transcript;
+
+        description.value = description.value.trim()
+            ? description.value + " " + spokenText
+            : spokenText;
+
+        description.dispatchEvent(new Event("input"));
+
+        voiceStatus.textContent =
+            "Speech converted to text. Please review it.";
+    };
+
+    recognition.onerror = function(event) {
+        voiceStatus.textContent = "Voice error: " + event.error;
+    };
+
+    recognition.onend = function() {
+        if (voiceStatus.textContent === "Listening... Speak your complaint.") {
+            voiceStatus.textContent = "Listening stopped.";
+        }
+    };
+
+    voiceButton.addEventListener("click", function() {
+
+        recognition.lang = voiceLanguage.value;
+
+        try {
+            recognition.start();
+        } catch (error) {
+            voiceStatus.textContent =
+                "Microphone is already active. Try again.";
+        }
+
+    });
+
+    stopButton.addEventListener("click", function() {
+        recognition.stop();
+    });
+
+} else {
+
+    voiceStatus.textContent =
+        "Speech recognition is unavailable. Try Google Chrome.";
+
+    voiceButton.disabled = true;
+
+}
+
+
+// SUBMISSION
+complaintForm.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const complaintID =
+        "LL-" + Date.now().toString().slice(-8);
+
+    const demoComplaint = {
+
+        id: complaintID,
+        name: document.getElementById("name").value,
+        mobile: document.getElementById("mobile").value,
+        email: document.getElementById("email").value,
+        state: document.getElementById("state").value,
+        district: document.getElementById("district").value,
+        category: category.value || "Not selected",
+        language: document.getElementById("language").value,
+        description: description.value,
+        status: "Submitted (Demo)"
+
+    };
+
+    try {
+
+        const existingComplaints =
+            JSON.parse(localStorage.getItem("lawLensComplaints") || "[]");
+
+        existingComplaints.push(demoComplaint);
+
+        localStorage.setItem(
+            "lawLensComplaints",
+            JSON.stringify(existingComplaints)
+        );
+
+        formStatus.innerHTML =
+            "<strong>Demo submission successful!</strong><br>" +
+            "Your Demo Registration ID is: <strong>" +
+            complaintID + "</strong><br>" +
+            "This is a browser-only demo. Your complaint " +
+            "has NOT been sent to any authority.";
+
+        formStatus.style.color = "green";
+
+    } catch (error) {
+
+        formStatus.textContent =
+            "Unable to save this demo submission in this browser.";
+
+    }
+
+});
+
+</script>
+
+</body>
+</html>
