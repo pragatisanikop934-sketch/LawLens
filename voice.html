@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Legal Assistant | NyayaAccess</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+    <h1>NyayaAccess</h1>
+    <p>Legal Awareness and Assistance Portal</p>
+</header>
+
+<nav>
+    <a href="index.html">Home</a>
+    <a href="rights.html">Know Your Rights</a>
+    <a href="complaint.html">Register Complaint</a>
+    <a href="track.html">Track Complaint</a>
+    <a href="legal-aid.html">Find Legal Aid</a>
+</nav>
+
+<main class="container">
+    <h2>Voice Legal Assistant</h2>
+    <p>Speak about your problem and explore general legal information
+    in a language you understand.</p>
+
+    <section class="card">
+        <label for="language"><strong>Select your language:</strong></label>
+        <select id="language">
+            <option value="en-IN">English</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="te-IN">Telugu</option>
+            <option value="ml-IN">Malayalam</option>
+            <option value="mr-IN">Marathi</option>
+            <option value="bn-IN">Bengali</option>
+            <option value="ur-IN">Urdu</option>
+        </select>
+
+        <br><br>
+
+        <button type="button" id="startBtn">🎤 Start Speaking</button>
+        <button type="button" id="stopBtn">⏹ Stop</button>
+
+        <p id="status">Click Start Speaking to begin.</p>
+
+        <label for="transcript"><strong>Your spoken words:</strong></label>
+        <textarea id="transcript" rows="8"
+        placeholder="Your speech will appear here. You can also type..."></textarea>
+
+        <br><br>
+
+        <button type="button" id="readBtn">🔊 Read Aloud</button>
+        <button type="button" id="clearBtn">Clear Text</button>
+    </section>
+
+    <section class="card">
+        <h3>Important Information</h3>
+        <p>This assistant is designed to help people understand
+        general legal information. It does not replace a lawyer
+        and does not automatically file a complaint with any
+        government authority.</p>
+        <p>Always verify legal information with a qualified
+        professional or the appropriate authority.</p>
+    </section>
+
+    <a href="complaint.html" class="btn">Register a Complaint</a>
+</main>
+
+<footer>
+    <p>NyayaAccess | Legal Awareness for Everyone</p>
+    <p>Educational student project</p>
+</footer>
+
+<script>
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+const transcript = document.getElementById("transcript");
+const status = document.getElementById("status");
+const language = document.getElementById("language");
+const readBtn = document.getElementById("readBtn");
+const clearBtn = document.getElementById("clearBtn");
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.continuous = true;
+    recognition.interimResults = true;
+
+    recognition.onresult = function(event) {
+        let finalText = "";
+        let interimText = "";
+
+        for (let i = 0; i < event.results.length; i++) {
+            if (event.results[i].isFinal) {
+                finalText += event.results[i][0].transcript + " ";
+            } else {
+                interimText += event.results[i][0].transcript;
+            }
+        }
+
+        transcript.value = finalText + interimText;
+    };
+
+    recognition.onstart = function() {
+        status.textContent = "Listening... Speak now.";
+    };
+
+    recognition.onerror = function(event) {
+        status.textContent = "Speech error: " + event.error;
+    };
+
+    recognition.onend = function() {
+        status.textContent = "Listening stopped.";
+    };
+
+    startBtn.onclick = function() {
+        recognition.lang = language.value;
+        try {
+            recognition.start();
+        } catch (error) {
+            status.textContent = "Already listening. Please stop first.";
+        }
+    };
+
+    stopBtn.onclick = function() {
+        recognition.stop();
+    };
+
+} else {
+    status.textContent =
+        "Speech recognition is not supported in this browser. Try Google Chrome.";
+    startBtn.disabled = true;
+}
+
+readBtn.onclick = function() {
+    if (!transcript.value.trim()) {
+        status.textContent = "Please enter or speak some text first.";
+        return;
+    }
+
+    window.speechSynthesis.cancel();
+
+    const speech = new SpeechSynthesisUtterance(transcript.value);
+    speech.lang = language.value;
+    window.speechSynthesis.speak(speech);
+};
+
+clearBtn.onclick = function() {
+    transcript.value = "";
+    status.textContent = "Text cleared.";
+    window.speechSynthesis.cancel();
+};
+</script>
+
+</body>
+</html>
