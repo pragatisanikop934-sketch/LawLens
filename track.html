@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Track Complaint | NyayaAccess</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+  <div class="logo">NyayaAccess</div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="rights.html">Know Your Rights</a>
+    <a href="complaint.html">Register Complaint</a>
+    <a href="track.html">Track Complaint</a>
+    <a href="legal-aid.html">Find Legal Aid</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <p class="tagline">COMPLAINT SUPPORT</p>
+  <h1>Track Your Complaint</h1>
+  <p>Use your registration ID to check the progress of your complaint.</p>
+</section>
+
+<main class="features">
+
+  <section class="voice-section">
+    <h2>Check Complaint Status</h2>
+
+    <form id="trackForm">
+      <label for="complaintId">Complaint Registration ID</label>
+      <input
+        type="text"
+        id="complaintId"
+        name="complaintId"
+        placeholder="Enter your registration ID"
+        required
+      >
+
+      <button type="submit" class="btn">Check Status</button>
+
+      <p id="trackStatus" style="margin-top:20px;"></p>
+    </form>
+
+  </section>
+
+  <section class="feature-card">
+    <h2>What do the statuses mean?</h2>
+
+    <div>
+      <h3>Pending</h3>
+      <p>Your complaint has been received and is awaiting review.</p>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h3>Under Review</h3>
+      <p>An authorised reviewer is examining the complaint.</p>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h3>Action Taken</h3>
+      <p>A step has been taken or guidance has been provided regarding your complaint.</p>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h3>Referred</h3>
+      <p>Your complaint may have been directed to a relevant service or authority.</p>
+    </div>
+
+    <div style="margin-top:20px;">
+      <h3>Resolved</h3>
+      <p>The reviewer has marked the complaint as resolved within this assistance portal.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>NyayaAccess — Know Your Rights. Access Legal Help.</p>
+  <p>Complaint tracking will be activated after secure database integration.</p>
+</footer>
+
+<script>
+  document.getElementById("trackForm").addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    document.getElementById("trackStatus").textContent =
+      "Complaint tracking is not connected yet. Tracking will be available after the database is set up.";
+  });
+</script>
+
+</body>
+</html>
