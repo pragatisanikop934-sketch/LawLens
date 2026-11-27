@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register Complaint | LawLens</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header>
+    <div class="logo">LawLens</div>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="rights.html">Know Your Rights</a>
+        <a href="complaint.html">Register Complaint</a>
+        <a href="track.html">Track Complaint</a>
+        <a href="legal-aid.html">Find Legal Aid</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <p class="tagline">YOUR VOICE MATTERS</p>
+    <h1>Register a Complaint</h1>
+    <p>Explain your problem in your own words or speak using your voice.</p>
+</section>
+
+<main class="features">
+
+    <section class="feature-card">
+        <h2>Speak Your Complaint</h2>
+        <p>Select your language and use the microphone to describe your problem.</p>
+
+        <label for="voiceLanguage">Speech Language</label>
+        <select id="voiceLanguage">
+            <option value="en-IN">English</option>
+            <option value="kn-IN">Kannada</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="ta-IN">Tamil</option>
+            <option value="te-IN">Telugu</option>
+            <option value="ml-IN">Malayalam</option>
+            <option value="mr-IN">Marathi</option>
+            <option value="bn-IN">Bengali</option>
+            <option value="ur-IN">Urdu</option>
+        </select>
+
+        <br><br>
+
+        <button class="btn" type="button" id="voiceButton">
+            🎤 Start Voice Input
+        </button>
+
+        <button class="btn" type="button" id="stopButton">
+            Stop Speaking
+        </button>
+
+        <p id="voiceStatus">Microphone is ready.</p>
+    </section>
+
+    <section class="feature-card">
+        <form id="complaintForm">
+
+            <h2>Complaint Details</h2>
+
+            <label for="name">Full Name</label>
+            <input id="name" type="text" required placeholder="Enter your name">
+
+            <label for="mobile">Mobile Number</label>
+            <input id="mobile" type="tel" required
+            pattern="[0-9]{10}" maxlength="10"
+            placeholder="10-digit mobile number">
+
+            <label for="email">Email (Optional)</label>
+            <input id="email" type="email" placeholder="Enter your email">
+
+            <label for="state">State</label>
+            <input id="state" type="text" required placeholder="Enter your state">
+
+            <label for="district">District</label>
+            <input id="district" type="text" required placeholder="Enter your district">
+
+            <label for="category">Complaint Category</label>
+            <select id="category" required>
+                <option value="">Select a category</option>
+                <option>Domestic Violence</option>
+                <option>Workplace Issue</option>
+                <option>Cybercrime</option>
+                <option>Consumer Issue</option>
+                <option>Property Issue</option>
+                <option>Education</option>
+                <option>Financial Fraud</option>
+                <option>Other</option>
+            </select>
+
+            <label for="language">Preferred Language</label>
+            <select id="language" required>
+                <option value="">Select your language</option>
+                <option>Kannada</option>
+                <option>Hindi</option>
+                <option>English</option>
+                <option>Telugu</option>
+                <option>Tamil</option>
+                <option>Malayalam</option>
+                <option>Marathi</option>
+                <option>Bengali</option>
+                <option>Punjabi</option>
+                <option>Urdu</option>
+                <option>Other</option>
+            </select>
+
+            <label for="description">Describe Your Problem</label>
+            <textarea id="description" rows="7" required
+            placeholder="Explain what happened. You can type or use voice input above."></textarea>
+
+            <p class="notice">
+                Do not enter passwords, OTPs, bank details or unnecessary sensitive information.
+            </p>
+
+            <label>
+                <input type="checkbox" id="consent" required>
+                I understand that LawLens is a student demonstration
+                project and is not an official government complaint portal.
+            </label>
+
+            <br><br>
+
+            <button class="btn" type="submit">
+                Submit Complaint
+            </button>
+
+            <p id="formStatus"></p>
+
+        </form>
+    </section>
+
+</main>
+
+<footer>
+    <p>LawLens — Know Your Rights. Access Legal Help.</p>
+    <p>This prototype does not officially file complaints with government authorities.</p>
+</footer>
+
+<script>
+const voiceButton = document.getElementById("voiceButton");
+const stopButton = document.getElementById("stopButton");
+const voiceStatus = document.getElementById("voiceStatus");
+const description = document.getElementById("description");
+const voiceLanguage = document.getElementById("voiceLanguage");
+const complaintForm = document.getElementById("complaintForm");
+const formStatus = document.getElementById("formStatus");
+
+const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+let recognition;
+
+if (SpeechRecognition) {
+
+    recognition = new SpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+
+    recognition.onstart = function() {
+        voiceStatus.textContent = "Listening... Speak your complaint.";
+    };
+
+    recognition.onresult = function(event) {
+        const spokenText = event.results[0][0].transcript;
+
+        description.value =
+            description.value.trim() ?
+            description.value + " " + spokenText :
+            spokenText;
+
+        voiceStatus.textContent = "Speech converted to text. Please review it.";
+    };
+
+    recognition.onerror = function(event) {
+        voiceStatus.textContent = "Voice error: " + event.error;
+    };
+
+    recognition.onend = function() {
+        if (voiceStatus.textContent === "Listening... Speak your complaint.") {
+            voiceStatus.textContent = "Listening stopped.";
+        }
+    };
+
+    voiceButton.addEventListener("click", function() {
+        recognition.lang = voiceLanguage.value;
+
+        try {
+            recognition.start();
+        } catch (error) {
+            voiceStatus.textContent =
+                "Microphone is already active. Please try again.";
+        }
+    });
+
+    stopButton.addEventListener("click", function() {
+        recognition.stop();
+    });
+
+} else {
+    voiceStatus.textContent =
+        "Speech recognition is unavailable in this browser. Try Chrome.";
+    voiceButton.disabled = true;
+}
+
+complaintForm.addEventListener("submit", function(event) {
+    event.preventDefault();
+
+    const complaintID =
+        "LL-" + Date.now().toString().slice(-8);
+
+    const demoComplaint = {
+        id: complaintID,
+        name: document.getElementById("name").value,
+        mobile: document.getElementById("mobile").value,
+        email: document.getElementById("email").value,
+        state: document.getElementById("state").value,
+        district: document.getElementById("district").value,
+        category: document.getElementById("category").value,
+        language: document.getElementById("language").value,
+        description: description.value,
+        status: "Submitted (Demo)"
+    };
+
+    try {
+        const existingComplaints =
+            JSON.parse(localStorage.getItem("lawLensComplaints") || "[]");
+
+        existingComplaints.push(demoComplaint);
+
+        localStorage.setItem(
+            "lawLensComplaints",
+            JSON.stringify(existingComplaints)
+        );
+
+        formStatus.innerHTML =
+            "<strong>Demo submission successful!</strong><br>" +
+            "Your Demo Registration ID is: <strong>" + complaintID +
+            "</strong><br>" +
+            "Save this ID for demonstration purposes. " +
+            "This complaint is stored only in this browser and " +
+            "has NOT been sent to any authority.";
+
+        formStatus.style.color = "green";
+
+    } catch (error) {
+        formStatus.textContent =
+            "Unable to save this demo submission in this browser.";
+    }
+});
+</script>
+
+</body>
+</html>
