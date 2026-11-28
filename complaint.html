@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Register Complaint | LawLens</title>
+  <link rel="stylesheet" href="styles.css">
+
+  <style>
+    .ai-panel {
+      margin-top: 25px;
+      padding: 20px;
+      border: 1px solid #d9e2ec;
+      border-radius: 12px;
+    }
+    .ai-panel h3 { margin-top: 0; }
+    .ai-result {
+      margin-top: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .ai-result h4 { margin-bottom: 8px; }
+    .ai-result ul { padding-left: 22px; }
+    .ai-result li { margin-bottom: 8px; }
+    .status-message { margin: 15px 0; font-weight: bold; }
+    .field { margin-bottom: 18px; }
+    .field label { display: block; margin-bottom: 8px; font-weight: 600; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .field textarea { min-height: 150px; }
+    button { cursor: pointer; }
+    .secondary-button { margin-top: 10px; }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>LawLens</h1>
+  <p>Know Your Rights. Find Your Voice.</p>
+</header>
+
+<main class="container">
+
+  <h2>Register a Complaint</h2>
+
+  <p>
+    Describe your issue in your own language. Our AI assistant will help
+    identify the complaint category and provide general legal awareness.
+  </p>
+
+  <form id="complaintForm">
+
+    <div class="field">
+      <label for="name">Name</label>
+      <input id="name" type="text" placeholder="Enter your name" required>
+    </div>
+
+    <div class="field">
+      <label for="mobile">Mobile Number</label>
+      <input id="mobile" type="tel" placeholder="Enter mobile number" required>
+    </div>
+
+    <div class="field">
+      <label for="email">Email (optional)</label>
+      <input id="email" type="email" placeholder="Enter email">
+    </div>
+
+    <div class="field">
+      <label for="state">State</label>
+      <input id="state" type="text" placeholder="Enter state" required>
+    </div>
+
+    <div class="field">
+      <label for="district">District</label>
+      <input id="district" type="text" placeholder="Enter district" required>
+    </div>
+
+    <div class="field">
+      <label for="language">Complaint Language</label>
+      <select id="language">
+        <option value="Auto-detect">Auto-detect</option>
+        <option value="English">English</option>
+        <option value="Hindi">Hindi</option>
+        <option value="Kannada">Kannada</option>
+        <option value="Telugu">Telugu</option>
+        <option value="Tamil">Tamil</option>
+        <option value="Malayalam">Malayalam</option>
+        <option value="Marathi">Marathi</option>
+        <option value="Bengali">Bengali</option>
+        <option value="Urdu">Urdu</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="complaint">Describe your complaint</label>
+      <textarea id="complaint"
+        placeholder="Explain what happened in your own words..."
+        required></textarea>
+
+      <button type="button" id="voiceButton" class="secondary-button">
+        🎤 Speak Your Complaint
+      </button>
+    </div>
+
+    <button type="button" id="analyzeButton">
+      Understand My Complaint with AI
+    </button>
+
+    <p id="status" class="status-message" aria-live="polite"></p>
+
+    <section id="aiPanel" class="ai-panel" hidden>
+      <h3>AI Complaint Analysis</h3>
+      <div id="aiResult" class="ai-result"></div>
+    </section>
+
+    <div class="field">
+      <label for="category">Complaint Category</label>
+      <select id="category" required>
+        <option value="">Select category</option>
+        <option>Domestic Violence</option>
+        <option>Women Harassment</option>
+        <option>Workplace Harassment</option>
+        <option>Cybercrime</option>
+        <option>Financial Fraud</option>
+        <option>Consumer Issue</option>
+        <option>Property Dispute</option>
+        <option>Education Issue</option>
+        <option>Employment or Wage Issue</option>
+        <option>Police or Authority Complaint</option>
+        <option>Other / Unsure</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label>
+        <input type="checkbox" id="consent" required>
+        I understand this is a student demo and my complaint is stored
+        in this browser, not officially submitted to authorities.
+      </label>
+    </div>
+
+    <button type="submit" id="submitButton">
+      Register Demo Complaint
+    </button>
+
+  </form>
+
+  <section id="registrationResult" class="ai-panel" hidden>
+    <h3>Complaint Registered in Demo</h3>
+    <p id="registrationMessage"></p>
+  </section>
+
+  <p>
+    <a href="index.html">Back to Home</a>
+  </p>
+
+</main>
+
+<script>
+const API_URL = "https://lowlens-ai.onrender.com/analyze";
+
+const form = document.getElementById("complaintForm");
+const complaintInput = document.getElementById("complaint");
+const languageInput = document.getElementById("language");
+const categoryInput = document.getElementById("category");
+const analyzeButton = document.getElementById("analyzeButton");
+const statusMessage = document.getElementById("status");
+const aiPanel = document.getElementById("aiPanel");
+const aiResult = document.getElementById("aiResult");
+
+let latestAnalysis = null;
+
+function showText(parent, tag, text) {
+  const element = document.createElement(tag);
+  element.textContent = text || "";
+  parent.appendChild(element);
+  return element;
+}
+
+function displayAnalysis(data) {
+  aiResult.replaceChildren();
+
+  showText(aiResult, "h4", "Category: " + (data.category || "Uncertain"));
+  showText(aiResult, "p", "Detected language: " + (data.language || "Unknown"));
+
+  showText(aiResult, "h4", "Complaint Summary");
+  showText(aiResult, "p", data.summary || "No summary available.");
+
+  showText(aiResult, "h4", "Rights Awareness");
+  showText(aiResult, "p", data.rights || "No information available.");
+
+  showText(aiResult, "h4", "Suggested Next Steps");
+
+  const list = document.createElement("ul");
+
+  if (Array.isArray(data.next_steps)) {
+    data.next_steps.forEach(step => {
+      showText(list, "li", step);
+    });
+  }
+
+  aiResult.appendChild(list);
+
+  showText(aiResult, "h4", "Support");
+  showText(aiResult, "p", data.support || "No specific support suggestion.");
+
+  if (data.clarification) {
+    showText(aiResult, "h4", "Clarification");
+    showText(aiResult, "p", data.clarification);
+  }
+
+  showText(
+    aiResult,
+    "p",
+    "AI-generated awareness information may be inaccurate. " +
+    "Verify important legal information with a qualified legal professional."
+  );
+
+  aiPanel.hidden = false;
+}
+
+analyzeButton.addEventListener("click", async () => {
+  const complaint = complaintInput.value.trim();
+
+  if (complaint.length < 5) {
+    statusMessage.textContent = "Please describe your complaint first.";
+    return;
+  }
+
+  analyzeButton.disabled = true;
+  statusMessage.textContent = "AI is understanding your complaint...";
+
+  aiPanel.hidden = true;
+  latestAnalysis = null;
+
+  try {
+    const response = await fetch(API_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        complaint: complaint,
+        language: languageInput.value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "AI analysis failed.");
+    }
+
+    latestAnalysis = data;
+    displayAnalysis(data);
+
+    if (data.category) {
+      const options = Array.from(categoryInput.options);
+      const matchingOption = options.find(option =>
+        option.text.trim().toLowerCase() ===
+        data.category.trim().toLowerCase()
+      );
+
+      if (matchingOption) {
+        categoryInput.value = matchingOption.value;
+      } else {
+        categoryInput.value = "Other / Unsure";
+      }
+    }
+
+    statusMessage.textContent =
+      "Analysis complete. Please review the result.";
+
+  } catch (error) {
+    statusMessage.textContent =
+      error.message || "Unable to connect to the AI.";
+  } finally {
+    analyzeButton.disabled = false;
+  }
+});
+
+// Voice input
+document.getElementById("voiceButton").addEventListener("click", () => {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusMessage.textContent =
+      "Voice input is not supported in this browser. Please type your complaint.";
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+
+  const speechLanguages = {
+    English: "en-IN",
+    Hindi: "hi-IN",
+    Kannada: "kn-IN",
+    Telugu: "te-IN",
+    Tamil: "ta-IN",
+    Malayalam: "ml-IN",
+    Marathi: "mr-IN",
+    Bengali: "bn-IN",
+    Urdu: "ur-IN"
+  };
+
+  recognition.lang = speechLanguages[languageInput.value] || "en-IN";
+  recognition.interimResults = false;
+
+  statusMessage.textContent = "Listening...";
+
+  recognition.onresult = event => {
+    complaintInput.value =
+      event.results[0][0].transcript;
+
+    latestAnalysis = null;
+    aiPanel.hidden = true;
+
+    statusMessage.textContent =
+      "Voice captured. Click Understand My Complaint with AI.";
+  };
+
+  recognition.onerror = () => {
+    statusMessage.textContent =
+      "Voice input failed. Please try again or type your complaint.";
+  };
+
+  recognition.onend = () => {
+    if (statusMessage.textContent === "Listening...") {
+      statusMessage.textContent = "Voice input finished.";
+    }
+  };
+
+  recognition.start();
+});
+
+// Demo registration
+form.addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!latestAnalysis) {
+    statusMessage.textContent =
+      "Please analyze your complaint with AI before registering.";
+    return;
+  }
+
+  if (!document.getElementById("consent").checked) {
+    statusMessage.textContent =
+      "Please accept the demo consent before registering.";
+    return;
+  }
+
+  const complaintID =
+    "LL-" + Date.now().toString().slice(-8);
+
+  const record = {
+    id: complaintID,
+    name: document.getElementById("name").value.trim(),
+    mobile: document.getElementById("mobile").value.trim(),
+    email: document.getElementById("email").value.trim(),
+    state: document.getElementById("state").value.trim(),
+    district: document.getElementById("district").value.trim(),
+    language: languageInput.value,
+    complaint: complaintInput.value.trim(),
+    category: categoryInput.value,
+    analysis: latestAnalysis,
+    createdAt: new Date().toISOString()
+  };
+
+  try {
+    const existing = JSON.parse(
+      localStorage.getItem("lawLensComplaints") || "[]"
+    );
+
+    existing.push(record);
+
+    localStorage.setItem(
+      "lawLensComplaints",
+      JSON.stringify(existing)
+    );
+
+    document.getElementById("registrationMessage").textContent =
+      "Your demo ID is " + complaintID +
+      ". Your record has been saved in this browser only. " +
+      "It has not been sent to any authority.";
+
+    document.getElementById("registrationResult").hidden = false;
+
+    statusMessage.textContent = "Demo registration successful.";
+
+    form.reset();
+    latestAnalysis = null;
+    aiPanel.hidden = true;
+
+  } catch (error) {
+    statusMessage.textContent =
+      "Could not save the demo record in this browser.";
+  }
+});
+</script>
+
+</body>
+</html>
