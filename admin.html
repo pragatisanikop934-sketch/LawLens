@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>LawLens Admin</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            padding: 25px;
+            color: #1e293b;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+        .box {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            box-shadow: 0 2px 8px #0001;
+        }
+        input, button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            box-sizing: border-box;
+            border-radius: 8px;
+        }
+        input {
+            border: 1px solid #ccc;
+        }
+        button {
+            background: #1e3a8a;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+        .complaint {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+            overflow-wrap: anywhere;
+        }
+        #message {
+            color: #b91c1c;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>LawLens AI — Admin</h1>
+
+    <div class="box" id="loginBox">
+        <h2>Admin Login</h2>
+        <input type="password" id="password" placeholder="Enter admin password">
+        <button onclick="login()">Login</button>
+        <p id="message"></p>
+    </div>
+
+    <div class="box" id="dashboard" style="display:none">
+        <h2>Submitted Complaints</h2>
+        <button onclick="loadComplaints()">Refresh Complaints</button>
+        <button onclick="logout()">Logout</button>
+        <div id="complaints"></div>
+    </div>
+</div>
+
+<script>
+const API = "https://lowlens-ai.onrender.com";
+let token = null;
+
+async function login() {
+    const password = document.getElementById("password").value;
+    const message = document.getElementById("message");
+
+    message.textContent = "Logging in...";
+
+    try {
+        const response = await fetch(API + "/admin/login", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ password })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            message.textContent = data.error || "Login failed";
+            return;
+        }
+
+        token = data.token;
+        document.getElementById("loginBox").style.display = "none";
+        document.getElementById("dashboard").style.display = "block";
+
+        loadComplaints();
+    } catch (error) {
+        message.textContent = "Could not connect to backend.";
+    }
+}
+
+async function loadComplaints() {
+    const container = document.getElementById("complaints");
+    container.textContent = "Loading complaints...";
+
+    try {
+        const response = await fetch(API + "/admin/complaints", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        if (!response.ok) {
+            container.textContent = "Unable to load complaints.";
+            return;
+        }
+
+        const data = await response.json();
+        container.replaceChildren();
+
+        if (data.length === 0) {
+            container.textContent = "No complaints submitted yet.";
+            return;
+        }
+
+        data.forEach(item => {
+            const card = document.createElement("div");
+            card.className = "complaint";
+
+            const text = document.createElement("p");
+            text.textContent = item.complaint || "No complaint text";
+
+            const lang = document.createElement("p");
+            lang.textContent = "Language: " + (item.language || "Unknown");
+
+            const date = document.createElement("p");
+            date.textContent = "Date: " +
+                (item.date ? new Date(item.date).toLocaleString() : "Unknown");
+
+            card.append(text, lang, date);
+            container.appendChild(card);
+        });
+
+    } catch (error) {
+        container.textContent = "Connection error.";
+    }
+}
+
+function logout() {
+    token = null;
+    document.getElementById("dashboard").style.display = "none";
+    document.getElementById("loginBox").style.display = "block";
+    document.getElementById("password").value = "";
+    document.getElementById("message").textContent = "";
+}
+</script>
+
+</body>
+</html>
